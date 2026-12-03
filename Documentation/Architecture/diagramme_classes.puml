@@ -1,0 +1,53 @@
+@startuml
+title SmartPark IoT — Data and Hardware Model
+skinparam classAttributeIconSize 0
+
+class ParkingSensor <<Arduino struct>> {
+  triggerPin: uint8_t
+  echoPin: uint8_t
+  redLedPin: uint8_t
+  greenLedPin: uint8_t
+  placeNumber: uint8_t
+}
+
+class Measurement <<C struct / Python record>> {
+  place: integer
+  distance: decimal or null
+  etat: OCCUPEE | LIBRE | ERREUR
+  date: YYYY-MM-DD
+  heure: HH:MM:SS
+}
+
+class measurements <<MariaDB table>> {
+  id: BIGINT, primary key
+  place: TINYINT
+  distance: DECIMAL(7,2), nullable
+  etat: ENUM
+  date: DATE
+  heure: TIME
+}
+
+class MongoDocument <<optional Atlas document>> {
+  _id: ObjectId, generated
+  place: int32
+  distance: double or null
+  etat: string
+  date: string
+  heure: string
+}
+
+ParkingSensor "1" --> "many" Measurement : produces readings for its place
+Measurement "many" --> "1" measurements : inserted as row
+Measurement "many" --> "0..1" MongoDocument : optional cloud copy
+
+note right of Measurement
+  Python represents a reading as a dictionary.
+  C represents it with the Measurement struct.
+  A missing echo maps to distance = null and etat = ERREUR.
+end note
+
+note bottom of ParkingSensor
+  The pin values in SmartPark.ino are proposed defaults
+  and must be verified against the actual wiring.
+end note
+@enduml

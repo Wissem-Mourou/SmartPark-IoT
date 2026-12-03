@@ -1,0 +1,52 @@
+@startuml
+title SmartPark IoT — Component Diagram
+left to right direction
+skinparam componentStyle rectangle
+
+package "Arduino Uno" {
+  component "Ultrasonic reader\nSensor 1 + Sensor 2" as ArduinoReader
+  component "Threshold logic\n20 cm" as Threshold
+  component "LED controller\nred / green per place" as LedController
+  component "Serial CSV writer\n9600 baud" as SerialWriter
+  ArduinoReader --> Threshold
+  Threshold --> LedController
+  Threshold --> SerialWriter
+}
+
+package "Raspberry Pi — Python option" {
+  component "Serial collector\nparse and validate CSV" as PyCollector
+  component "MariaDB adapter" as PyDatabase
+  component "Flask routes\nGET /parking\nGET /historique" as FlaskApi
+  component "MongoDB adapter\noptional" as PyCloud
+  PyCollector --> PyDatabase : insert measurement
+  PyCollector --> PyCloud : optional insert
+  FlaskApi --> PyDatabase : latest / history queries
+}
+
+package "Raspberry Pi — C option" {
+  component "Serial collector\nparse and validate CSV" as CCollector
+  component "MariaDB adapter" as CDatabase
+  component "HTTP routes\nGET /parking\nGET /historique" as CApi
+  component "MongoDB adapter\noptional" as CCloud
+  CCollector --> CDatabase : insert measurement
+  CCollector --> CCloud : optional insert
+  CApi --> CDatabase : latest / history queries
+}
+
+database "MariaDB\nmeasurements" as MariaDB
+cloud "MongoDB Atlas\nmeasurements" as Atlas
+actor "HTTP client" as Client
+
+SerialWriter --> PyCollector : CSV over USB serial
+SerialWriter --> CCollector : CSV over USB serial
+PyDatabase --> MariaDB
+CDatabase --> MariaDB
+PyCloud --> Atlas
+CCloud --> Atlas
+Client --> FlaskApi : HTTP
+Client --> CApi : HTTP
+
+note bottom
+  Python and C are alternative backends; only one should own the serial port at a time.
+end note
+@enduml

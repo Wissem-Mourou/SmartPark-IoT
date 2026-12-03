@@ -1,0 +1,26 @@
+# Local editor and operating-system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+
+# Python generated files and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Compiled C and Arduino build output
+*.o
+*.a
+*.so
+*.elf
+*.hex
+build/
+RaspberryPi/C_Backend/smartpark-c-backend
+
+# Local secrets and environment settings
+.env
+.env.*
+!.env.example

@@ -1,0 +1,34 @@
+@startuml
+title SmartPark IoT — Use Cases
+left to right direction
+
+actor "Vehicle / parking sensor" as Sensor
+actor "API client" as Client
+actor "Operator" as Operator
+
+rectangle "SmartPark IoT" {
+  usecase "Measure distance\nfor each space" as Measure
+  usecase "Set red / green\nstatus LEDs" as LEDs
+  usecase "Send CSV record\nover USB serial" as Send
+  usecase "Validate and store\nmeasurement in MariaDB" as Store
+  usecase "Optionally copy\nmeasurement to Atlas" as CloudCopy
+  usecase "Read latest state\n(GET /parking)" as Latest
+  usecase "Read history\n(GET /historique)" as History
+  usecase "Configure serial,\ndatabase and API" as Configure
+}
+
+Sensor --> Measure
+Measure --> LEDs
+Measure --> Send
+Send --> Store
+Store ..> CloudCopy : optional when configured
+Client --> Latest
+Client --> History
+Operator --> Configure
+
+note bottom of Store
+  <= 20 cm is OCCUPEE; > 20 cm is LIBRE.
+  No echo is ERREUR, never LIBRE.
+  Python and C backends are alternatives.
+end note
+@enduml
